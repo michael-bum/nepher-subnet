@@ -86,6 +86,34 @@ The CLI uses your stored credentials from `npcli login` (or pass `--api-key`). I
 
 > 💡 You can submit multiple times — only your **latest** submission per hotkey is evaluated. Submit early so you have time to iterate.
 
+### Paying the submission fee
+
+Each upload is charged from your platform balance on [Account → Billing](https://account.nepher.ai). Pay in **TAO** (the default) or in **Nepher alpha**. The two balances are separate.
+
+1. Register the coldkey that will send the funds:
+
+```bash
+npcli account register-coldkey --wallet miner
+```
+
+2. Send funds to the treasury coldkey shown on Billing:
+
+- **TAO** — a normal TAO transfer from that coldkey.
+- **Nepher alpha** — a same-subnet stake transfer (`transfer_stake` or `transfer_stake_and_hotkey`) to the treasury on subnet 49. Origin and destination netuid must both be 49.
+
+3. Refresh Billing, then submit. Alpha needs **nepher-cli 0.2.9** or newer:
+
+```bash
+pip install -U nepher-cli
+npcli tournament submit \
+    --path ./my-agent \
+    --wallet-name miner \
+    --wallet-hotkey default \
+    --pay-with alpha
+```
+
+Omit `--pay-with` to charge TAO. Both assets use a min/max decay curve set by the platform: your first upload in a tournament costs the minimum, and each later upload starts at that asset's maximum and decays toward its minimum. Alpha payment is unavailable while both alpha bounds are 0. The TAO deposit bonus does not apply to alpha transfers.
+
 ---
 
 ## Appendix: Self-Evaluate (same pipeline as validators)
